@@ -1,8 +1,5 @@
 //import Foundation
-//
-//import Playgrounds
-//
-//#Playground {
+
 //  
 //    
 ////    closure with string parameters
