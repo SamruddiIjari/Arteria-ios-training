@@ -1,6 +1,5 @@
 import Foundation
 
-
 enum BankingError: Error {
     case accountNotFound
     case invalidAmount
@@ -14,6 +13,20 @@ protocol AccountOperations {
     func deposit(_ amount: Double) throws
     func withdraw(_ amount: Double) throws
     func displayDetails()
+}
+
+enum TransactionType:String{
+    case openingDeposit="Opening deposit"
+    case deposit="Deposit"
+    case withdrawl="Withdrawl"
+    case transfer="Transfer"
+}
+
+struct Transaction{
+    let id:Int
+    let type:TransactionType
+    let amount:Double
+    let date:Date
 }
 
 struct Address {
@@ -41,6 +54,9 @@ class BankAccount: AccountOperations {
     let address: Address
     var balance: Double
 
+    var transactions:[Transaction]=[]
+    var nextTransactionID=1
+    
     init(accountNumber: Int, accountHolder: String,
          address: Address, balance: Double) {
 
@@ -68,6 +84,36 @@ class BankAccount: AccountOperations {
         }
 
         balance -= amount
+    }
+    
+    func recordTransaction(type:TransactionType , amount:Double){
+        let transaction = Transaction(
+    id:nextTransactionID,
+    type:type,
+    amount:amount,
+    date:Date()
+    )
+        transactions.append(transaction)
+        nextTransactionID += 1
+    }
+    func  displayTransactionHistory(){
+        print("\n ==== Transaction History :Account \(accountNumber) (\(accountHolder))=====")
+        
+        guard !transactions.isEmpty else
+        {
+            print("No Transactions Found")
+            return
+        }
+        print("Id"  +   "Type" + "Amount"  + "Date")
+        for transaction in transactions {
+            let id=String(transaction.id)
+            let type=transaction.type.rawValue
+            let amount = transaction.amount.currency
+            let date=transaction.date
+            
+            print("\(id)\(type)\(amount)\(date)")
+        
+        }
     }
 
     func displayDetails() {
@@ -97,13 +143,11 @@ class SavingsAccount: BankAccount {
         guard amount > 0 && amount.isFinite else {
             throw BankingError.invalidAmount
         }
-
-        // CHANGED: not enough money at all
         guard amount <= balance else {
             throw BankingError.insufficientBalance
         }
 
-        // CHANGED: money exists, but it would drop below the minimum
+      
         guard balance - amount >= SavingsAccount.minimumBalance else {
             throw BankingError.minimumBalanceViolation
         }
@@ -391,7 +435,8 @@ while isRunning {
     4. Withdraw Money
     5. Transfer Money
     6. Display All Accounts
-    7. Exit
+    7.Transaction History
+    8.Exit
     ====================================
     Enter your choice:
     """)
@@ -615,9 +660,21 @@ while isRunning {
 
         bank.displayAllAccounts()
 
-
-
     case 7:
+        print("Enter account number")
+        if let number=Int(input()){
+            if let account = bank.findAccount(number){
+                account.displayTransactionHistory()
+            }
+            else{
+               print("Account not found")
+            }
+        }
+        else{
+            print("Invalid account")
+        }
+
+    case 8:
 
         isRunning = false
 
