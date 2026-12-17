@@ -10,9 +10,11 @@ import SwiftData
 
 @Model
 final class Item {
+    var name:String
     var timestamp: Date
     
-    init(timestamp: Date) {
+    init( name:String ,timestamp: Date=Date()) {
+        self.name=name
         self.timestamp = timestamp
     }
 }
